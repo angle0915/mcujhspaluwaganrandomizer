@@ -143,15 +143,47 @@
             align-items: center;
             margin-bottom: 0.25rem; /* Small gap between 5th and 20th */
         }
-        .month-selection-grid input[type="checkbox"] {
-            transform: scale(1.1); /* Slightly larger checkboxes */
-            margin-right: 0.6rem; /* More space */
-            accent-color: #3b82f6; /* Blue accent color */
+        /* Styles for quantity input and buttons */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
-        .month-selection-grid label {
-            font-weight: 400; /* Normal font weight */
-            color: #334155; /* Darker text */
+        .quantity-input {
+            width: 40px; /* Smaller input for quantity */
+            padding: 4px;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            text-align: center;
+            -moz-appearance: textfield; /* Hide Firefox stepper arrows */
         }
+        .quantity-input::-webkit-outer-spin-button,
+        .quantity-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .quantity-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .quantity-btn:hover {
+            background-color: #2563eb;
+        }
+        .quantity-btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
         /* General month-checkboxes for edit modal (retained original name for consistency) */
         .month-checkboxes {
             display: grid;
@@ -257,9 +289,9 @@
                         <!-- Years will be populated by JavaScript -->
                     </select>
                 </div>
-                <p class="text-gray-600 mb-4">Select the 5th and/or 20th for each month to include them as payroll dates.</p>
+                <p class="text-gray-600 mb-4">Set the number of slots for each 5th and 20th of the month.</p>
                 <div id="monthSelectionCheckboxes" class="month-selection-grid">
-                    <!-- Month checkboxes will be dynamically inserted here -->
+                    <!-- Month quantity inputs will be dynamically inserted here -->
                 </div>
                 <div class="flex flex-wrap gap-4 mt-4">
                     <button
@@ -460,7 +492,7 @@
         let currentSelectedParticipant = null; // Stores the object for the participant currently viewing their home screen { name, quantity, months, revealedCount }
         let editingParticipantName = null; // To keep track of which participant is being edited in the modal
         let payrollDates = []; // This will be dynamically generated and will contain ALL selected dates
-        // Stores specific date objects { month: string, day: string, year: number }
+        // Stores specific date objects { month: string, day: string, year: number, count: number }
         let selectedDatesForGeneration = [];
         let selectedYear = new Date().getFullYear(); // Default to current year
 
@@ -537,7 +569,7 @@
                 const dataToSave = {
                     participants: participants,
                     randomizedResults: randomizedResults,
-                    selectedDatesForGeneration: selectedDatesForGeneration, // Save array of {month, day, year} objects
+                    selectedDatesForGeneration: selectedDatesForGeneration, // Save array of {month, day, year, count} objects
                     selectedYear: selectedYear // Save currently displayed year
                 };
                 await setDoc(doc(db, DATA_COLLECTION_PATH, DATA_DOCUMENT_ID), dataToSave, { merge: false }); // Use merge: false to overwrite completely
@@ -577,7 +609,7 @@
                     saveDataToFirestore();
                 }
                 // Generate payroll dates after loading selected dates and years
-                generatePayrollDates(); // This now populates `payrollDates` with ALL selected dates
+                generatePayrollDates(); // This now populates `payrollDates` with ALL selected dates based on counts
                 // Re-render all views based on the fetched data
                 renderParticipants();
                 renderAdminResults();
@@ -595,11 +627,13 @@
             });
         }
 
-        // Function to generate payroll dates based on ALL selected date objects
+        // Function to generate payroll dates based on ALL selected date objects and their counts
         function generatePayrollDates() {
             payrollDates = [];
             selectedDatesForGeneration.forEach(dateObj => {
-                payrollDates.push(`${dateObj.month} ${dateObj.day}, ${dateObj.year}`);
+                for (let i = 0; i < dateObj.count; i++) {
+                    payrollDates.push(`${dateObj.month} ${dateObj.day}, ${dateObj.year}`);
+                }
             });
             // Sort dates chronologically
             payrollDates.sort((a, b) => {
@@ -728,46 +762,64 @@
             }
         }
 
-        // Render month selection checkboxes in Admin View based on selectedYear
+        // Render month selection inputs in Admin View based on selectedYear
         function renderMonthSelectionCheckboxes() {
             monthSelectionCheckboxes.innerHTML = '';
             monthNames.forEach(month => {
                 const monthGroupDiv = document.createElement('div');
                 monthGroupDiv.className = 'month-group';
-                // Display month name and the selected year
                 monthGroupDiv.innerHTML = `<h4 class="text-base">${month} ${selectedYear}</h4>`;
 
-                const day5Div = document.createElement('div');
-                const input5 = document.createElement('input');
-                input5.type = 'checkbox';
-                // ID and value should uniquely identify the date including the year
-                input5.id = `date-${month.replace(/\s/g, '')}-5-${selectedYear}`;
-                input5.value = `${month} 5`; // Value remains "Month Day" for easy parsing on save
-                // Check if this specific date (month, day, selectedYear) is in selectedDatesForGeneration
-                input5.checked = selectedDatesForGeneration.some(d => d.month === month && d.day === '5' && d.year === selectedYear);
-                const label5 = document.createElement('label');
-                label5.htmlFor = input5.id;
-                label5.textContent = `5th`;
-                day5Div.appendChild(input5);
-                day5Div.appendChild(label5);
-                monthGroupDiv.appendChild(day5Div);
+                ['5', '20'].forEach(day => {
+                    const dateIdentifier = `${month} ${day}`; // e.g., "January 5"
+                    const fullDateObj = selectedDatesForGeneration.find(d => d.month === month && d.day === day && d.year === selectedYear);
+                    const currentCount = fullDateObj ? fullDateObj.count : 0;
 
-                const day20Div = document.createElement('div');
-                const input20 = document.createElement('input');
-                input20.type = 'checkbox';
-                // ID and value should uniquely identify the date including the year
-                input20.id = `date-${month.replace(/\s/g, '')}-20-${selectedYear}`;
-                input20.value = `${month} 20`; // Value remains "Month Day" for easy parsing on save
-                // Check if this specific date (month, day, selectedYear) is in selectedDatesForGeneration
-                input20.checked = selectedDatesForGeneration.some(d => d.month === month && d.day === '20' && d.year === selectedYear);
-                const label20 = document.createElement('label');
-                label20.htmlFor = input20.id;
-                label20.textContent = `20th`;
-                day20Div.appendChild(input20);
-                day20Div.appendChild(label20);
-                monthGroupDiv.appendChild(day20Div);
-
+                    const dateControlDiv = document.createElement('div');
+                    dateControlDiv.className = 'flex items-center justify-between py-1';
+                    dateControlDiv.innerHTML = `
+                        <label for="date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}" class="text-sm text-gray-700">${day}th:</label>
+                        <div class="quantity-control">
+                            <button type="button" class="quantity-btn decrement-btn" data-month="${month}" data-day="${day}" data-year="${selectedYear}">-</button>
+                            <input
+                                type="number"
+                                id="date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}"
+                                class="quantity-input"
+                                value="${currentCount}"
+                                min="0"
+                                data-month="${month}"
+                                data-day="${day}"
+                                data-year="${selectedYear}"
+                            />
+                            <button type="button" class="quantity-btn increment-btn" data-month="${month}" data-day="${day}" data-year="${selectedYear}">+</button>
+                        </div>
+                    `;
+                    monthGroupDiv.appendChild(dateControlDiv);
+                });
                 monthSelectionCheckboxes.appendChild(monthGroupDiv);
+            });
+
+            // Add event listeners for the new quantity buttons
+            monthSelectionCheckboxes.querySelectorAll('.increment-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const month = e.target.dataset.month;
+                    const day = e.target.dataset.day;
+                    const year = parseInt(e.target.dataset.year);
+                    const input = document.getElementById(`date-count-${month.replace(/\s/g, '')}-${day}-${year}`);
+                    input.value = parseInt(input.value) + 1;
+                });
+            });
+
+            monthSelectionCheckboxes.querySelectorAll('.decrement-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const month = e.target.dataset.month;
+                    const day = e.target.dataset.day;
+                    const year = parseInt(e.target.dataset.year);
+                    const input = document.getElementById(`date-count-${month.replace(/\s/g, '')}-${day}-${year}`);
+                    if (parseInt(input.value) > 0) {
+                        input.value = parseInt(input.value) - 1;
+                    }
+                });
             });
         }
 
@@ -800,7 +852,7 @@
             // Check if adding this quantity exceeds total available payroll dates
             const currentTotalQuantity = participants.reduce((sum, p) => sum + p.quantity, 0);
             if (currentTotalQuantity + quantity > payrollDates.length) {
-                showMessageBox(`Adding ${quantity} quantity for ${name} would exceed the ${payrollDates.length} available payroll dates. Current total: ${currentTotalQuantity}. Max allowed: ${payrollDates.length - currentTotalQuantity}. Please adjust quantities or select more dates.`);
+                showMessageBox(`Adding ${quantity} quantity for ${name} would exceed the ${payrollDates.length} available payroll dates. Current total: ${currentTotalQuantity}. Max allowed: ${payrollDates.length - currentTotalQuantity}. Please adjust quantities or set more payroll date slots.`);
                 return;
             }
 
@@ -864,25 +916,34 @@
 
         // Save Date Selection
         saveMonthSelectionBtn.addEventListener('click', async () => {
-            // First, remove all dates belonging to the currently selectedYear from selectedDatesForGeneration
-            selectedDatesForGeneration = selectedDatesForGeneration.filter(dateObj => dateObj.year !== selectedYear);
+            // Create a temporary list to hold updated selected dates
+            let updatedSelectedDates = [];
 
-            // Then, add the newly selected dates for the current year
-            monthSelectionCheckboxes.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
-                const [month, day] = checkbox.value.split(' '); // e.g., "January 5"
-                selectedDatesForGeneration.push({ month, day, year: selectedYear });
+            // Iterate through all existing selected dates and keep them if they are not for the current year
+            selectedDatesForGeneration.forEach(dateObj => {
+                if (dateObj.year !== selectedYear) {
+                    updatedSelectedDates.push(dateObj);
+                }
             });
 
-            if (selectedDatesForGeneration.length === 0) {
-                showMessageBox("No payroll dates selected across all years. Please select at least one.");
-                // We allow saving an empty set if the user explicitly clears all, so this message is more for general "save"
-            }
+            // Add the newly updated counts for the current year
+            monthNames.forEach(month => {
+                ['5', '20'].forEach(day => {
+                    const input = document.getElementById(`date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}`);
+                    const count = parseInt(input.value);
+                    if (count > 0) {
+                        updatedSelectedDates.push({ month, day, year: selectedYear, count });
+                    }
+                });
+            });
 
-            generatePayrollDates(); // Regenerate payrollDates (the full, sorted list)
+            selectedDatesForGeneration = updatedSelectedDates; // Update the global array
+            generatePayrollDates(); // Regenerate payrollDates (the full, sorted list based on counts)
+
             // Check if current participants exceed total available dates
             const currentTotalQuantity = participants.reduce((sum, p) => sum + p.quantity, 0);
             if (currentTotalQuantity > payrollDates.length) {
-                showMessageBox(`Warning: Current total participant quantity (${currentTotalQuantity}) exceeds the total number of available payroll dates (${payrollDates.length}). Please adjust quantities or select more dates.`);
+                showMessageBox(`Warning: Current total participant quantity (${currentTotalQuantity}) exceeds the total number of available payroll dates (${payrollDates.length}). Please adjust quantities or set more payroll date slots.`);
             } else {
                 showMessageBox("Payroll dates updated successfully!");
             }
@@ -895,10 +956,10 @@
         clearAllDatesBtn.addEventListener('click', async () => {
             selectedDatesForGeneration = []; // Clear all selected date objects
             generatePayrollDates(); // Regenerate payrollDates (will be empty)
-            renderMonthSelectionCheckboxes(); // Update checkboxes to unchecked for current year
+            renderMonthSelectionCheckboxes(); // Update all inputs to 0 for current year
             updateActivePayrollDatesDisplay(); // Update display (will show 0 dates)
             await saveDataToFirestore(); // Save the cleared selection
-            showMessageBox("All payroll dates unchecked across all years.");
+            showMessageBox("All payroll dates and their counts unchecked across all years.");
         });
 
         // Event listener for year dropdown change
@@ -906,7 +967,7 @@
             selectedYear = parseInt(yearSelect.value);
             // No need to call generatePayrollDates here, as it's called by the listener on data snapshot
             // Just re-render checkboxes for the new year and update display
-            renderMonthSelectionCheckboxes(); // Re-render checkboxes with checked states for the new year
+            renderMonthSelectionCheckboxes(); // Re-render inputs with counts for the new year
             updateActivePayrollDatesDisplay(); // Update display (total count)
             await saveDataToFirestore(); // Save the new selected year (for persistence of dropdown state)
         });
@@ -931,7 +992,7 @@
             }
 
             if (totalQuantity > payrollDates.length) {
-                showMessageBox(`The total quantity of participants (${totalQuantity}) exceeds the number of available payroll dates (${payrollDates.length}). Please adjust quantities or select more dates.`);
+                showMessageBox(`The total quantity of participants (${totalQuantity}) exceeds the number of available payroll dates (${payrollDates.length}). Please adjust quantities or set more payroll date slots.`);
                 return;
             }
 
