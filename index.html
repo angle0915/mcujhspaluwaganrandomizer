@@ -4,13 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paluwagan Randomizer</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Custom styles for Inter font and general body styling */
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #e2e8f0; /* Softer light blue-gray background */
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -18,407 +17,340 @@
             padding: 20px;
             box-sizing: border-box;
         }
-        /* Ensure the main container is centered and responsive */
-        .container {
-            max-width: 700px;
+        .container-main {
+            max-width: 750px;
             width: 100%;
-            background-color: #ffffff; /* White background for the main card */
-            padding: 2.5rem; /* Increased padding */
-            border-radius: 1.5rem; /* More rounded corners */
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1); /* Stronger, softer shadow */
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+            backdrop-filter: blur(10px);
         }
-        /* Custom scrollbar for participant list */
         .participant-list-container {
-            max-height: 220px; /* Slightly increased height */
-            overflow-y: auto; /* Enable vertical scrolling */
-            border: 1px solid #e2e8f0; /* Lighter border */
-            border-radius: 0.75rem; /* Rounded corners */
-            padding: 0.75rem; /* Padding inside scrollable area */
-            background-color: #f8fafc; /* Very light background for lists */
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1rem;
+            background-color: #f8fafc;
         }
         .participant-list-container::-webkit-scrollbar {
-            width: 8px;
+            width: 6px;
         }
         .participant-list-container::-webkit-scrollbar-track {
-            background: #f1f5f9; /* Lighter track */
-            border-radius: 10px;
+            background: transparent; 
         }
         .participant-list-container::-webkit-scrollbar-thumb {
-            background: #94a3b8; /* Softer thumb color */
+            background: #cbd5e1; 
             border-radius: 10px;
         }
-        .participant-list-container::-webkit-scrollbar-thumb:hover {
-            background: #64748b; /* Darker on hover */
-        }
-        /* Style for the big circular button */
         .big-circle-button {
-            width: 220px; /* Slightly larger */
-            height: 220px; /* Must match width for a circle */
+            width: 240px;
+            height: 240px;
             border-radius: 50%;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            font-size: 1.75rem; /* Larger font */
-            font-weight: bold;
+            font-size: 1.875rem;
+            font-weight: 800;
             line-height: 1.2;
             cursor: pointer;
-            transition: all 0.3s ease-in-out;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25); /* Enhanced shadow */
-            background-image: linear-gradient(45deg, #22c55e 0%, #4ade80 100%); /* Brighter green gradient */
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 35px rgba(34, 197, 94, 0.4);
+            background: linear-gradient(135deg, #10b981 0%, #22c55e 100%);
             color: white;
             border: none;
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.4); /* Stronger text shadow */
         }
         .big-circle-button:hover:not(:disabled) {
-            transform: scale(1.08); /* More pronounced hover effect */
-            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
-            background-image: linear-gradient(45deg, #4ade80 0%, #22c55e 100%);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(34, 197, 94, 0.5);
+            background: linear-gradient(135deg, #059669 0%, #16a34a 100%);
         }
         .big-circle-button:active:not(:disabled) {
-            transform: scale(0.95); /* More pronounced active effect */
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            transform: scale(0.95);
         }
         .big-circle-button:disabled {
-            background-image: linear-gradient(45deg, #cbd5e1 0%, #a7b7c7 100%); /* Softer grey when disabled */
+            background: linear-gradient(135deg, #94a3b8 0%, #cbd5e1 100%);
             cursor: not-allowed;
             box-shadow: none;
-            opacity: 0.8; /* Slightly transparent */
+            opacity: 0.9;
         }
-        /* Modal specific styles */
         .modal {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.7); /* Slightly darker overlay */
+            background-color: rgba(15, 23, 42, 0.6);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 100;
-            backdrop-filter: blur(5px); /* Subtle blur effect */
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal:not(.hidden) {
+            opacity: 1;
+            pointer-events: auto;
         }
         .modal-content {
             background-color: white;
-            padding: 2rem; /* Increased padding */
-            border-radius: 1rem; /* More rounded corners */
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); /* Stronger shadow */
-            max-width: 550px; /* Slightly wider modal */
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 500px;
             width: 90%;
-            animation: fadeInScale 0.3s ease-out forwards; /* Add animation */
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        @keyframes fadeInScale {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
+        .modal:not(.hidden) .modal-content {
+            transform: scale(1);
         }
-        /* Specific style for month selection checkboxes */
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
         .month-selection-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Adjusted column width for date options */
-            gap: 10px; /* Gap between month groups */
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
             margin-top: 1.25rem;
             margin-bottom: 1.5rem;
         }
-        .month-selection-grid .month-group {
-            border: 1px solid #cbd5e1; /* Light border for each month group */
-            border-radius: 0.75rem;
-            padding: 0.75rem;
-            background-color: #f8fafc;
+        .month-group {
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1rem;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
-        .month-selection-grid .month-group h4 {
-            font-weight: 600; /* Semi-bold for month name */
-            color: #475569; /* Darker text */
-            margin-bottom: 0.5rem;
-        }
-        .month-selection-grid .month-group div {
+        .quantity-btn {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            width: 28px;
+            height: 28px;
             display: flex;
+            justify-content: center;
             align-items: center;
-            margin-bottom: 0.25rem; /* Small gap between 5th and 20th */
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
-        /* Styles for quantity input and buttons */
-        .quantity-control {
-            display: flex;
-            align-items: center;
-            gap: 5px;
+        .quantity-btn:hover {
+            background-color: #e2e8f0;
+            color: #0f172a;
         }
         .quantity-input {
-            width: 40px; /* Smaller input for quantity */
+            width: 45px;
             padding: 4px;
             border: 1px solid #cbd5e1;
-            border-radius: 0.375rem;
+            border-radius: 0.5rem;
             text-align: center;
-            -moz-appearance: textfield; /* Hide Firefox stepper arrows */
+            font-weight: 600;
+            -moz-appearance: textfield;
         }
         .quantity-input::-webkit-outer-spin-button,
         .quantity-input::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
-        .quantity-btn {
-            background-color: #3b82f6;
-            color: white;
-            border: none;
-            border-radius: 0.375rem;
-            width: 24px;
-            height: 24px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-        }
-        .quantity-btn:hover {
-            background-color: #2563eb;
-        }
-        .quantity-btn:disabled {
-            background-color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        /* General month-checkboxes for edit modal (retained original name for consistency) */
-        .month-checkboxes {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 12px;
-            margin-top: 1.25rem;
-            margin-bottom: 1.5rem;
-        }
-        .month-checkboxes div {
-            display: flex;
-            align-items: center;
-            padding: 0.5rem;
-            border-radius: 0.5rem;
-            background-color: #f1f5f9;
-            transition: background-color 0.2s ease;
-        }
-        .month-checkboxes div:hover {
-            background-color: #e2e8f0;
-        }
-        .month-checkboxes input[type="checkbox"] {
-            transform: scale(1.2);
-            margin-right: 0.75rem;
-            accent-color: #3b82f6;
-        }
-        .month-checkboxes label {
-            font-weight: 500;
-            color: #334155;
-        }
     </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+<body class="text-slate-800">
 
-    <div class="container bg-white p-8 rounded-xl shadow-lg">
-        <h1 class="text-4xl font-extrabold text-center text-gray-800 mb-8">Paluwagan Randomizer</h1>
+    <div class="container-main">
+        <h1 class="text-4xl font-extrabold text-center text-slate-800 mb-2 tracking-tight">Paluwagan</h1>
+        <p class="text-center text-slate-500 mb-8 font-medium">Randomizer & Tracker</p>
 
-        <!-- Login Screen -->
-        <div id="loginScreen" class="p-8 bg-gray-50 rounded-xl shadow-inner mb-8 flex flex-col items-center">
-            <h2 class="text-3xl font-bold text-gray-700 mb-6 text-center">Welcome!</h2>
+        <div id="loginScreen" class="p-8 bg-slate-50 rounded-2xl border border-slate-100 mb-8 flex flex-col items-center">
+            <h2 class="text-2xl font-bold text-slate-700 mb-8 text-center">Welcome Back!</h2>
             <button
                 id="goToParticipantSelectionBtn"
-                class="w-full max-w-xs bg-blue-600 text-white px-8 py-4 rounded-xl shadow-lg hover:bg-blue-700 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-75 mb-6 text-xl font-semibold"
+                class="w-full max-w-sm bg-blue-600 text-white px-8 py-4 rounded-xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition duration-300 transform hover:-translate-y-1 font-semibold text-lg tracking-wide mb-10"
             >
                 Continue as Participant
             </button>
-            <!-- Admin Login Button (smaller, at the bottom) -->
-            <div class="mt-auto text-center flex flex-col items-center">
-                <p class="text-gray-500 text-sm mb-2">Admin Access:</p>
-                <div class="flex items-center">
-                    <input
-                        type="password"
-                        id="passcode"
-                        placeholder="Passcode"
-                        class="p-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 focus:border-transparent text-gray-800 text-sm w-32 inline-block"
-                    />
-                    <button
-                        id="loginBtn"
-                        class="bg-gray-500 text-white px-3 py-2 rounded-md shadow-sm hover:bg-gray-600 transition duration-300 ease-in-out text-sm inline-block ml-2"
-                    >
-                        Login
-                    </button>
-                </div>
+            <div class="w-full border-t border-slate-200 mb-8 relative">
+                <span class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-slate-50 px-3 text-sm text-slate-400 font-medium">ADMIN</span>
+            </div>
+            <div class="flex items-center gap-3 w-full max-w-sm">
+                <input
+                    type="password"
+                    id="passcode"
+                    placeholder="Admin Passcode"
+                    class="input-field flex-1 text-center"
+                />
+                <button
+                    id="loginBtn"
+                    class="bg-slate-800 text-white px-6 py-3 rounded-xl shadow-md hover:bg-slate-900 transition duration-300 font-medium whitespace-nowrap"
+                >
+                    Log In
+                </button>
             </div>
         </div>
 
-        <!-- Admin View (initially hidden) -->
         <div id="adminView" class="hidden">
-            <!-- Add Participant Section -->
-            <div class="mb-8 p-6 bg-blue-50 rounded-xl shadow-md">
-                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Add Participants</h2>
-                <div class="flex flex-col sm:flex-row gap-4">
+            <div class="mb-8 p-6 bg-blue-50 border border-blue-100 rounded-2xl shadow-sm">
+                <h2 class="text-xl font-bold text-blue-900 mb-4">Add Participant</h2>
+                <div class="flex flex-col sm:flex-row gap-3">
                     <input
                         type="text"
                         id="participantName"
-                        placeholder="Enter participant name"
-                        class="flex-grow p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800"
+                        placeholder="Name"
+                        class="input-field flex-grow"
                     />
                     <input
                         type="number"
                         id="participantQuantity"
-                        placeholder="Quantity (e.g., 1)"
+                        placeholder="Qty"
                         value="1"
                         min="1"
-                        class="w-28 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800"
+                        class="input-field w-24 text-center"
+                    />
+                    <input
+                        type="text"
+                        id="participantSecretCode"
+                        placeholder="Secret Code"
+                        class="input-field w-32"
                     />
                     <button
                         id="addParticipantBtn"
-                        class="bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75"
+                        class="bg-blue-600 text-white px-6 py-3 rounded-xl shadow-md hover:bg-blue-700 transition duration-300 font-semibold"
                     >
-                        Add Participant
+                        Add
                     </button>
                 </div>
             </div>
 
-            <!-- Manage Payroll Dates Section -->
-            <div class="mb-8 p-6 bg-yellow-50 rounded-xl shadow-md">
-                <h2 class="text-2xl font-semibold text-gray-700 mb-4 flex justify-between items-center">
+            <div class="mb-8 p-6 bg-amber-50 border border-amber-100 rounded-2xl shadow-sm">
+                <h2 class="text-xl font-bold text-amber-900 mb-4 flex justify-between items-center">
                     <span>Manage Payroll Dates</span>
-                    <span class="text-lg text-gray-600">(Active: <span id="activePayrollDatesCount">0</span>)</span>
+                    <span class="text-sm font-medium text-amber-700 bg-amber-200 px-3 py-1 rounded-full">Active: <span id="activePayrollDatesCount">0</span></span>
                 </h2>
-                <div class="flex flex-wrap items-center gap-4 mb-4">
-                    <p class="text-gray-600">Select Year:</p>
-                    <select id="yearSelect" class="p-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500 focus:border-transparent text-gray-800">
-                        <!-- Years will be populated by JavaScript -->
-                    </select>
+                <div class="flex items-center gap-4 mb-4">
+                    <p class="text-amber-800 font-medium">Year:</p>
+                    <select id="yearSelect" class="input-field w-32 py-2"></select>
                 </div>
-                <p class="text-gray-600 mb-4">Set the number of slots for each 5th and 20th of the month.</p>
-                <div id="monthSelectionCheckboxes" class="month-selection-grid">
-                    <!-- Month quantity inputs will be dynamically inserted here -->
+                <div id="monthSelectionCheckboxes" class="month-selection-grid"></div>
+                <div class="flex flex-wrap gap-3 mt-6">
+                    <button id="saveMonthSelectionBtn" class="flex-1 bg-amber-500 text-white px-6 py-3 rounded-xl shadow-md hover:bg-amber-600 transition font-semibold">Save Dates</button>
+                    <button id="clearAllDatesBtn" class="flex-1 bg-red-50 text-red-600 border border-red-200 px-6 py-3 rounded-xl hover:bg-red-100 transition font-semibold">Clear All</button>
                 </div>
-                <div class="flex flex-wrap gap-4 mt-4">
-                    <button
-                        id="saveMonthSelectionBtn"
-                        class="bg-yellow-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-yellow-700 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-75"
-                    >
-                        Save Date Selection
-                    </button>
-                    <button
-                        id="clearAllDatesBtn"
-                        class="bg-red-500 text-white px-6 py-3 rounded-lg shadow-md hover:bg-red-600 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-75"
-                    >
-                        Clear All Dates
-                    </button>
-                </div>
-                <p class="text-gray-700 mt-4">Dates: <span id="activePayrollDatesDisplay" class="font-semibold text-yellow-800"></span></p>
             </div>
 
-            <!-- Participant List Section -->
-            <div class="mb-8 p-6 bg-gray-50 rounded-xl shadow-md">
-                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Current Participants (<span id="participantCount">0</span>)</h2>
+            <div class="mb-8 p-6 bg-slate-50 border border-slate-100 rounded-2xl shadow-sm">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">Current Participants (<span id="participantCount">0</span>)</h2>
                 <div class="participant-list-container">
-                    <ul id="participantList" class="list-disc pl-5 text-gray-700">
-                        <!-- Participants will be added here -->
-                    </ul>
+                    <ul id="participantList" class="divide-y divide-slate-200"></ul>
                 </div>
-                <button
-                    id="clearParticipantsBtn"
-                    class="mt-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-md hover:bg-red-600 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-75"
-                >
-                    Clear All Participants
-                </button>
+                <button id="clearParticipantsBtn" class="mt-4 w-full bg-red-50 text-red-600 border border-red-200 px-6 py-3 rounded-xl hover:bg-red-100 transition font-semibold">Clear All Participants</button>
             </div>
 
-            <!-- Randomize Button -->
             <div class="text-center mb-8">
-                <button
-                    id="randomizeBtn"
-                    class="bg-green-600 text-white text-xl font-bold px-10 py-4 rounded-xl shadow-lg hover:bg-green-700 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-75"
-                >
-                    Randomize Paluwagan!
+                <button id="randomizeBtn" class="w-full bg-green-500 text-white text-xl font-bold px-10 py-5 rounded-2xl shadow-lg shadow-green-200 hover:bg-green-600 transition duration-300 transform hover:-translate-y-1">
+                    🎲 Randomize Paluwagan!
                 </button>
             </div>
 
-            <!-- Admin Results Section -->
-            <div id="adminResultsSection" class="hidden p-6 bg-purple-50 rounded-xl shadow-md">
-                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Admin Paluwagan Schedule</h2>
+            <div id="adminResultsSection" class="hidden p-6 bg-purple-50 border border-purple-100 rounded-2xl shadow-sm">
+                <h2 class="text-xl font-bold text-purple-900 mb-4">Admin Paluwagan Schedule</h2>
                 <div class="participant-list-container">
-                    <ul id="adminResultsList" class="list-decimal pl-5 text-gray-800">
-                        <!-- Results will be displayed here -->
-                    </ul>
+                    <ul id="adminResultsList" class="divide-y divide-purple-200"></ul>
                 </div>
             </div>
-            <button
-                id="logoutBtn"
-                class="mt-8 w-full bg-gray-400 text-white px-6 py-3 rounded-lg shadow-md hover:bg-gray-500 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-75"
-            >
-                Logout
+            
+            <button id="logoutBtn" class="mt-4 w-full text-slate-500 font-medium hover:text-slate-800 transition py-2">
+                Log out of Admin
             </button>
         </div>
 
-        <!-- Participant Selection View (initially hidden) -->
         <div id="participantSelectionView" class="hidden">
-            <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Select Your Name</h2>
-            <p class="text-center text-gray-600 mb-6">Click on your name to view your Paluwagan details.</p>
+            <h2 class="text-3xl font-extrabold text-center text-slate-800 mb-2">Who are you?</h2>
+            <p class="text-center text-slate-500 mb-8">Select your name from the list below.</p>
 
-            <div class="participant-list-container">
-                <ul id="participantSelectionList" class="list-none pl-0 text-gray-700">
-                    <!-- Participants will be listed here for selection -->
-                </ul>
+            <div class="participant-list-container mb-8 border-none bg-transparent shadow-inner p-4 rounded-2xl bg-slate-50">
+                <ul id="participantSelectionList" class="flex flex-col gap-3"></ul>
             </div>
 
-            <button
-                id="backToLoginFromSelectionBtn"
-                class="mt-8 w-full bg-gray-400 text-white px-6 py-3 rounded-lg shadow-md hover:bg-gray-500 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-75"
-            >
-                Back to Login
+            <button id="backToLoginFromSelectionBtn" class="w-full text-slate-500 font-medium hover:text-slate-800 transition py-2">
+                &larr; Back to Home
             </button>
         </div>
 
-        <!-- Individual Participant Home Screen (initially hidden) -->
-        <div id="individualParticipantHome" class="hidden text-center">
-            <h2 class="text-3xl font-bold text-gray-800 mb-4">Welcome, <span id="currentParticipantNameDisplay" class="text-blue-600"></span>!</h2>
-            <p class="text-lg text-gray-600 mb-8">Click the button below to reveal your Paluwagan details.</p>
+        <div id="participantPasscodeModal" class="modal hidden">
+            <div class="modal-content text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 mb-4">
+                    <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-800 mb-2">Secret Code</h3>
+                <p class="text-slate-500 mb-6 font-medium">Verifying access for: <span id="passcodeModalName" class="text-blue-600"></span></p>
+                <input type="password" id="participantSecretInput" class="input-field text-center text-2xl tracking-[0.5em] font-mono mb-6" placeholder="••••">
+                <div class="flex gap-3">
+                    <button id="cancelPasscodeBtn" class="flex-1 bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-semibold hover:bg-slate-200 transition">Cancel</button>
+                    <button id="verifyPasscodeBtn" class="flex-1 bg-blue-600 text-white px-4 py-3 rounded-xl font-semibold hover:bg-blue-700 shadow-md transition">Unlock</button>
+                </div>
+            </div>
+        </div>
 
-            <div class="flex justify-center mb-8">
+        <div id="individualParticipantHome" class="hidden text-center">
+            <div class="inline-block bg-blue-50 text-blue-700 px-4 py-1 rounded-full font-bold text-sm mb-4 tracking-wide uppercase">Participant Dashboard</div>
+            <h2 class="text-4xl font-extrabold text-slate-800 mb-4">Hi, <span id="currentParticipantNameDisplay" class="text-blue-600"></span>!</h2>
+            <p class="text-lg text-slate-500 mb-10 font-medium">Tap the circle below to uncover your schedule.</p>
+
+            <div class="flex justify-center mb-10">
                 <button id="revealPayrollBtn" class="big-circle-button">
-                    <span id="revealButtonText1">Reveal Next</span>
-                    <span id="revealButtonText2">Date</span>
+                    <span id="revealButtonText1" class="text-2xl mb-1">Reveal Next</span>
+                    <span id="revealButtonText2" class="text-base font-medium opacity-90">Date</span>
                 </button>
             </div>
 
-            <!-- Display Area for Selected Participant's Results -->
-            <div id="individualResultDisplay" class="hidden p-6 bg-green-50 rounded-xl shadow-md text-center mx-auto max-w-md">
-                <h3 class="text-xl font-semibold text-gray-700 mb-3">Your Paluwagan Details</h3>
-                <p class="text-lg text-gray-800 mb-2">Name: <span id="displayParticipantName" class="font-bold text-green-700"></span></p>
-                <p class="text-lg text-gray-800 mb-2">Number of Slots: <span id="displayParticipantQuantity" class="font-bold text-green-700"></span></p>
-                <p class="text-lg text-gray-800">Payroll Date(s): <span id="displayPayrollDates" class="font-bold text-green-700"></span></p>
+            <div id="individualResultDisplay" class="hidden p-6 bg-green-50 border border-green-200 rounded-2xl shadow-sm text-center mx-auto max-w-md">
+                <h3 class="text-sm font-bold text-green-800 uppercase tracking-wider mb-4">Your Paluwagan Details</h3>
+                <p class="text-slate-600 mb-2">Name: <span id="displayParticipantName" class="font-bold text-slate-900"></span></p>
+                <p class="text-slate-600 mb-4">Slots: <span id="displayParticipantQuantity" class="font-bold text-slate-900"></span></p>
+                <div class="bg-white p-4 rounded-xl border border-green-100 shadow-sm">
+                    <p class="text-sm text-slate-400 font-semibold uppercase mb-1">Assigned Date(s)</p>
+                    <p id="displayPayrollDates" class="font-bold text-green-700 text-lg"></p>
+                </div>
             </div>
 
-            <button
-                id="backToParticipantSelectionBtn"
-                class="mt-8 w-full bg-gray-400 text-white px-6 py-3 rounded-lg shadow-md hover:bg-gray-500 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-75"
-            >
-                Back to Select Name
+            <button id="backToParticipantSelectionBtn" class="mt-8 text-slate-500 font-medium hover:text-slate-800 transition py-2">
+                &larr; Log out
             </button>
         </div>
 
-        <!-- Message Box for Alerts -->
-        <div id="messageBox" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center hidden z-50">
-            <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full text-center">
-                <p id="messageText" class="text-lg font-medium text-gray-800 mb-4"></p>
-                <button id="closeMessageBtn" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300">OK</button>
+        <div id="messageBox" class="modal hidden">
+            <div class="modal-content text-center">
+                <p id="messageText" class="text-lg font-medium text-slate-800 mb-6"></p>
+                <button id="closeMessageBtn" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition w-full">Got it</button>
             </div>
         </div>
 
-        <!-- Edit Months Modal (initially hidden) -->
         <div id="editMonthsModal" class="modal hidden">
             <div class="modal-content">
-                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Edit Dates for <span id="editParticipantNameInModal" class="text-blue-600"></span></h3>
-                <p class="text-gray-600 mb-4">Select exactly <span id="editParticipantQuantityInModal" class="font-bold"></span> date(s). Each date represents one payroll slot.</p>
-                <div id="monthCheckboxes" class="month-checkboxes">
-                    <!-- Date checkboxes will be dynamically inserted here -->
+                <h3 class="text-2xl font-bold text-slate-800 mb-2">Edit Dates</h3>
+                <p class="text-slate-500 mb-6 font-medium">Participant: <span id="editParticipantNameInModal" class="text-blue-600"></span> <br> Require exactly <span id="editParticipantQuantityInModal" class="font-bold text-slate-800"></span> date(s).</p>
+                <div id="monthCheckboxes" class="grid grid-cols-2 gap-3 mb-6 max-h-60 overflow-y-auto p-2">
                 </div>
-                <div class="flex justify-end gap-4">
-                    <button id="cancelEditMonthsBtn" class="bg-gray-400 text-white px-6 py-2 rounded-lg hover:bg-gray-500 transition duration-300">Cancel</button>
-                    <button id="saveEditMonthsBtn" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300">Save Changes</button>
+                <div class="flex gap-3">
+                    <button id="cancelEditMonthsBtn" class="flex-1 bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-semibold hover:bg-slate-200 transition">Cancel</button>
+                    <button id="saveEditMonthsBtn" class="flex-1 bg-blue-600 text-white px-4 py-3 rounded-xl font-semibold hover:bg-blue-700 transition">Save Changes</button>
                 </div>
             </div>
         </div>
@@ -426,7 +358,6 @@
     </div>
 
     <script type="module">
-        // Import the functions you need from the SDKs you need
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -441,6 +372,7 @@
 
         const participantNameInput = document.getElementById('participantName');
         const participantQuantityInput = document.getElementById('participantQuantity');
+        const participantSecretInput = document.getElementById('participantSecretCode'); // New
         const addParticipantBtn = document.getElementById('addParticipantBtn');
         const participantList = document.getElementById('participantList');
         const participantCountSpan = document.getElementById('participantCount');
@@ -452,6 +384,12 @@
         const participantSelectionView = document.getElementById('participantSelectionView');
         const participantSelectionList = document.getElementById('participantSelectionList');
         const backToLoginFromSelectionBtn = document.getElementById('backToLoginFromSelectionBtn');
+
+        const participantPasscodeModal = document.getElementById('participantPasscodeModal');
+        const passcodeModalName = document.getElementById('passcodeModalName');
+        const participantSecretInputModal = document.getElementById('participantSecretInput');
+        const cancelPasscodeBtn = document.getElementById('cancelPasscodeBtn');
+        const verifyPasscodeBtn = document.getElementById('verifyPasscodeBtn');
 
         const individualParticipantHome = document.getElementById('individualParticipantHome');
         const currentParticipantNameDisplay = document.getElementById('currentParticipantNameDisplay');
@@ -468,7 +406,6 @@
         const messageText = document.getElementById('messageText');
         const closeMessageBtn = document.getElementById('closeMessageBtn');
 
-        // Edit Months Modal Elements
         const editMonthsModal = document.getElementById('editMonthsModal');
         const editParticipantNameInModal = document.getElementById('editParticipantNameInModal');
         const editParticipantQuantityInModal = document.getElementById('editParticipantQuantityInModal');
@@ -476,27 +413,23 @@
         const cancelEditMonthsBtn = document.getElementById('cancelEditMonthsBtn');
         const saveEditMonthsBtn = document.getElementById('saveEditMonthsBtn');
 
-        // New DOM elements for month selection
         const monthSelectionCheckboxes = document.getElementById('monthSelectionCheckboxes');
         const saveMonthSelectionBtn = document.getElementById('saveMonthSelectionBtn');
-        const activePayrollDatesDisplay = document.getElementById('activePayrollDatesDisplay');
-        const activePayrollDatesCount = document.getElementById('activePayrollDatesCount');
+        const activePayrollDatesDisplay = document.getElementById('activePayrollDatesCount');
         const yearSelect = document.getElementById('yearSelect');
         const clearAllDatesBtn = document.getElementById('clearAllDatesBtn');
 
-
         // Global Data
-        const ADMIN_PASSCODE = 'admin123'; // Define your admin passcode here
-        let participants = []; // Stores { name: string, quantity: number }
-        let randomizedResults = []; // Stores { name: string, quantity: number, months: string[] }
-        let currentSelectedParticipant = null; // Stores the object for the participant currently viewing their home screen { name, quantity, months, revealedCount }
-        let editingParticipantName = null; // To keep track of which participant is being edited in the modal
-        let payrollDates = []; // This will be dynamically generated and will contain ALL selected dates
-        // Stores specific date objects { month: string, day: string, year: number, count: number }
+        const ADMIN_PASSCODE = 'admin123';
+        let participants = []; // { name, quantity, passcode }
+        let randomizedResults = []; 
+        let currentSelectedParticipant = null; 
+        let pendingParticipantName = null; // For login verification
+        let editingParticipantName = null; 
+        let payrollDates = []; 
         let selectedDatesForGeneration = [];
-        let selectedYear = new Date().getFullYear(); // Default to current year
+        let selectedYear = new Date().getFullYear(); 
 
-        // Firebase Configuration (user provided)
         const firebaseConfig = {
             apiKey: "AIzaSyBbWGWKFtTBqRtvJUgao2WTIMfpGMJgNzk",
             authDomain: "paluwagan-randomizer.firebaseapp.com",
@@ -507,127 +440,81 @@
             measurementId: "G-X0B58CSJTN"
         };
 
-        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        // Global variables for Firebase
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-paluwagan-app';
         let userId = null;
         let isFirebaseReady = false;
         const DATA_COLLECTION_PATH = `artifacts/${appId}/public/data/paluwagan_data`;
-        const DATA_DOCUMENT_ID = 'current_paluwagan_state'; // Fixed document ID
+        const DATA_DOCUMENT_ID = 'current_paluwagan_state';
 
-        // Month names for checkboxes and date generation
         const monthNames = [
             'January', 'February', 'March', 'April', 'May', 'June',
             'July', 'August', 'September', 'October', 'November', 'December'
         ];
 
-        // Helper function to format dates (now just joins the pre-formatted dates)
         function formatDatesForDisplay(datesArray) {
-            if (!datesArray || datesArray.length === 0) {
-                return 'Not assigned yet.';
-            }
+            if (!datesArray || datesArray.length === 0) return 'Not assigned yet.';
             return datesArray.join(', ');
         }
 
-        // --- Utility Functions ---
-
-        // Function to show a custom message box
         function showMessageBox(message) {
             messageText.textContent = message;
             messageBox.classList.remove('hidden');
         }
 
-        // Function to hide the custom message box
         function hideMessageBox() {
             messageBox.classList.add('hidden');
-            // Ensure the 'OK' button's original event listener is restored if it was temporarily changed
             closeMessageBtn.onclick = hideMessageBox;
-            // Remove any temporary 'Yes' button if it exists
             const yesButton = document.getElementById('confirmYesBtn');
-            if (yesButton) {
-                yesButton.remove();
-            }
-            closeMessageBtn.textContent = 'OK'; // Reset button text
+            if (yesButton) yesButton.remove();
+            closeMessageBtn.textContent = 'Got it';
         }
 
-        // Event listener for closing the message box
         closeMessageBtn.addEventListener('click', hideMessageBox);
 
-        // --- Firebase Data Operations ---
-
-        // Function to save data to Firestore
         async function saveDataToFirestore() {
-            if (!isFirebaseReady) {
-                console.warn("Firebase not ready. Cannot save data.");
-                return;
-            }
+            if (!isFirebaseReady) return;
             try {
-                const dataToSave = {
-                    participants: participants,
-                    randomizedResults: randomizedResults,
-                    selectedDatesForGeneration: selectedDatesForGeneration, // Save array of {month, day, year, count} objects
-                    selectedYear: selectedYear // Save currently displayed year
-                };
-                await setDoc(doc(db, DATA_COLLECTION_PATH, DATA_DOCUMENT_ID), dataToSave, { merge: false }); // Use merge: false to overwrite completely
-                console.log("Data saved to Firestore successfully!");
+                const dataToSave = { participants, randomizedResults, selectedDatesForGeneration, selectedYear };
+                await setDoc(doc(db, DATA_COLLECTION_PATH, DATA_DOCUMENT_ID), dataToSave, { merge: false });
             } catch (error) {
-                console.error("Error saving data to Firestore:", error);
-                showMessageBox("Failed to save data to the cloud. Please try again.");
+                console.error("Error saving:", error);
+                showMessageBox("Failed to save data. Please try again.");
             }
         }
 
-        // Function to set up real-time listener for data from Firestore
         function setupRealtimeListener() {
-            if (!isFirebaseReady) {
-                console.warn("Firebase not ready for listener setup.");
-                return;
-            }
-
-            const docRef = doc(db, DATA_COLLECTION_PATH, DATA_DOCUMENT_ID);
-
-            onSnapshot(docRef, (docSnap) => {
+            if (!isFirebaseReady) return;
+            onSnapshot(doc(db, DATA_COLLECTION_PATH, DATA_DOCUMENT_ID), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     participants = data.participants || [];
                     randomizedResults = data.randomizedResults || [];
-                    // Load selectedDatesForGeneration, default if not found (empty array)
                     selectedDatesForGeneration = data.selectedDatesForGeneration || [];
-                    // Load selectedYear, default to current year if not found
                     selectedYear = data.selectedYear || new Date().getFullYear();
-                    console.log("Data loaded from Firestore:", data);
                 } else {
-                    console.log("No data found in Firestore, initializing with empty arrays and default dates/years.");
                     participants = [];
                     randomizedResults = [];
-                    selectedDatesForGeneration = []; // Default to empty array
-                    selectedYear = new Date().getFullYear(); // Set default year
-                    // Optionally save initial empty state if document doesn't exist
+                    selectedDatesForGeneration = [];
+                    selectedYear = new Date().getFullYear();
                     saveDataToFirestore();
                 }
-                // Generate payroll dates after loading selected dates and years
-                generatePayrollDates(); // This now populates `payrollDates` with ALL selected dates based on counts
-                // Re-render all views based on the fetched data
+                generatePayrollDates();
                 renderParticipants();
                 renderAdminResults();
-                renderParticipantSelectionList(); // Ensure participant list for selection is updated
-                populateYearDropdown(); // Populate and select the correct year in the dropdown
-                renderMonthSelectionCheckboxes(); // Update month selection UI based on `selectedYear`
-                updateActivePayrollDatesDisplay(); // Update display of active dates (total count)
-                // If a participant is currently on their home screen, re-initialize their view
-                if (individualParticipantHome.classList.contains('hidden') === false && currentSelectedParticipant) {
+                renderParticipantSelectionList();
+                populateYearDropdown();
+                renderMonthSelectionCheckboxes();
+                updateActivePayrollDatesDisplay();
+                if (!individualParticipantHome.classList.contains('hidden') && currentSelectedParticipant) {
                     showIndividualParticipantHome(currentSelectedParticipant.name);
                 }
-            }, (error) => {
-                console.error("Error listening to Firestore data:", error);
-                showMessageBox("Failed to load real-time data from the cloud. Please check your connection.");
             });
         }
 
-        // Function to generate payroll dates based on ALL selected date objects and their counts
         function generatePayrollDates() {
             payrollDates = [];
             selectedDatesForGeneration.forEach(dateObj => {
@@ -635,40 +522,29 @@
                     payrollDates.push(`${dateObj.month} ${dateObj.day}, ${dateObj.year}`);
                 }
             });
-            // Sort dates chronologically
-            payrollDates.sort((a, b) => {
-                const dateA = new Date(a);
-                const dateB = new Date(b);
-                return dateA - dateB;
-            });
-            console.log("Generated Payroll Dates (All Selected):", payrollDates);
+            payrollDates.sort((a, b) => new Date(a) - new Date(b));
         }
-
-        // --- View Management Functions ---
 
         function showLoginScreen() {
             loginScreen.classList.remove('hidden');
             adminView.classList.add('hidden');
             participantSelectionView.classList.add('hidden');
             individualParticipantHome.classList.add('hidden');
-            passcodeInput.value = ''; // Clear passcode input
-            currentSelectedParticipant = null; // Clear selected participant
+            passcodeInput.value = '';
+            currentSelectedParticipant = null;
         }
 
         function showAdminView() {
             loginScreen.classList.add('hidden');
             adminView.classList.remove('hidden');
-            participantSelectionView.classList.add('hidden');
-            individualParticipantHome.classList.add('hidden');
-            renderParticipants(); // Render participants list in admin view
-            populateYearDropdown(); // Populate and select the correct year in the dropdown
-            renderMonthSelectionCheckboxes(); // Render month selection checkboxes based on `selectedYear`
-            updateActivePayrollDatesDisplay(); // Update active dates display (total count)
-            // Hide admin results if no randomization has occurred or participants changed
-            if (randomizedResults.length === 0 || participants.length !== randomizedResults.length) {
-                 adminResultsSection.classList.add('hidden');
+            renderParticipants();
+            populateYearDropdown();
+            renderMonthSelectionCheckboxes();
+            updateActivePayrollDatesDisplay();
+            if (randomizedResults.length > 0 && participants.length === randomizedResults.length) {
+                renderAdminResults();
             } else {
-                renderAdminResults(); // Re-render results if already randomized
+                adminResultsSection.classList.add('hidden');
             }
         }
 
@@ -677,120 +553,96 @@
             adminView.classList.add('hidden');
             participantSelectionView.classList.remove('hidden');
             individualParticipantHome.classList.add('hidden');
-            renderParticipantSelectionList(); // Populate the list for participants to select themselves
-            individualResultDisplay.classList.add('hidden'); // Hide individual results if coming back from home screen
-            currentSelectedParticipant = null; // Clear selected participant
+            renderParticipantSelectionList();
+            individualResultDisplay.classList.add('hidden');
+            currentSelectedParticipant = null;
+            participantPasscodeModal.classList.add('hidden');
         }
 
         function showIndividualParticipantHome(participantName) {
             const originalResult = randomizedResults.find(r => r.name === participantName);
-
             if (!originalResult) {
-                showMessageBox('Paluwagan has not been randomized yet, or your name was not found in the results. Please ask the admin to randomize.');
-                showParticipantSelectionView(); // Go back if no result
+                showMessageBox('Results not ready or name not found.');
+                showParticipantSelectionView();
                 return;
             }
-
-            // Create a working copy for the current session, including a revealedCount
             currentSelectedParticipant = { ...originalResult, revealedCount: 0 };
-
             loginScreen.classList.add('hidden');
             adminView.classList.add('hidden');
             participantSelectionView.classList.add('hidden');
             individualParticipantHome.classList.remove('hidden');
+            
             currentParticipantNameDisplay.textContent = participantName;
-
-            // Reset display and button state
             individualResultDisplay.classList.add('hidden');
-            displayParticipantName.textContent = currentSelectedParticipant.name; // Pre-fill name
-            displayParticipantQuantity.textContent = currentSelectedParticipant.quantity; // Pre-fill quantity
-            displayPayrollDates.textContent = 'Click the button to reveal your date(s)!'; // Initial message
-
-            updateRevealButtonState(); // Call a new function to set initial button text/state
+            displayParticipantName.textContent = currentSelectedParticipant.name;
+            displayParticipantQuantity.textContent = currentSelectedParticipant.quantity;
+            displayPayrollDates.textContent = 'Tap to reveal!';
+            updateRevealButtonState();
         }
 
-        // --- Admin View Logic ---
-
-        // Function to render the participant list in Admin View
+        // Admin Render
         function renderParticipants() {
-            participantList.innerHTML = ''; // Clear existing list
+            participantList.innerHTML = '';
             participants.forEach((participant, index) => {
                 const li = document.createElement('li');
-                li.className = 'flex justify-between items-center py-2 border-b border-gray-200 last:border-b-0 hover:bg-gray-100 transition duration-150';
+                li.className = 'py-3 flex justify-between items-center';
                 li.innerHTML = `
-                    <span class="text-gray-700">${participant.name} (Quantity: <span class="font-semibold">${participant.quantity}</span>)</span>
-                    <button data-index="${index}" class="remove-participant-btn text-red-500 hover:text-red-700 text-sm font-semibold ml-4 p-1 rounded-md hover:bg-red-100 transition duration-150">Remove</button>
+                    <div class="flex flex-col">
+                        <span class="text-slate-800 font-semibold">${participant.name} <span class="text-sm text-slate-500 font-normal bg-slate-100 px-2 py-0.5 rounded ml-2">Qty: ${participant.quantity}</span></span>
+                        <span class="text-xs text-slate-400 mt-1 font-mono">Secret: ${participant.passcode || 'None'}</span>
+                    </div>
+                    <button data-index="${index}" class="remove-participant-btn text-red-500 hover:bg-red-50 p-2 rounded-lg transition font-medium text-sm">Remove</button>
                 `;
                 participantList.appendChild(li);
             });
             participantCountSpan.textContent = participants.length;
         }
 
-        // Function to render the results in Admin View
         function renderAdminResults() {
-            adminResultsList.innerHTML = ''; // Clear previous results
+            adminResultsList.innerHTML = '';
             randomizedResults.forEach((result) => {
                 const li = document.createElement('li');
-                li.className = 'py-2 border-b border-purple-200 last:border-b-0 text-lg flex justify-between items-center hover:bg-purple-100 transition duration-150';
+                li.className = 'py-4 flex justify-between items-center';
                 li.innerHTML = `
-                    <span class="text-gray-800">
-                        <span class="font-semibold">${result.name}</span>: Qty: ${result.quantity}, Dates: <span class="font-bold text-purple-700">${formatDatesForDisplay(result.months)}</span>
-                    </span>
-                    <button data-name="${result.name}" class="edit-months-btn bg-yellow-500 text-white px-3 py-1 rounded-md text-sm hover:bg-yellow-600 transition duration-300 ml-4 shadow-sm">Edit Dates</button>
+                    <div>
+                        <p class="font-bold text-slate-800">${result.name} <span class="text-sm font-normal text-slate-500">(Qty: ${result.quantity})</span></p>
+                        <p class="text-sm text-purple-700 font-semibold mt-1">${formatDatesForDisplay(result.months)}</p>
+                    </div>
+                    <button data-name="${result.name}" class="edit-months-btn bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm hover:bg-slate-50 transition shadow-sm font-semibold">Edit</button>
                 `;
                 adminResultsList.appendChild(li);
             });
             adminResultsSection.classList.remove('hidden');
         }
 
-        // Populate the year dropdown
         function populateYearDropdown() {
             const currentYear = new Date().getFullYear();
             yearSelect.innerHTML = '';
-
-            const minYear = currentYear - 5; // Allow selecting years in the past
-            const maxYear = currentYear + 10; // Allow selecting years far into the future
-
-            for (let i = minYear; i <= maxYear; i++) {
+            for (let i = currentYear - 2; i <= currentYear + 5; i++) {
                 const option = document.createElement('option');
                 option.value = i;
                 option.textContent = i;
-                if (i === selectedYear) {
-                    option.selected = true;
-                }
+                if (i === selectedYear) option.selected = true;
                 yearSelect.appendChild(option);
             }
         }
 
-        // Render month selection inputs in Admin View based on selectedYear
         function renderMonthSelectionCheckboxes() {
             monthSelectionCheckboxes.innerHTML = '';
             monthNames.forEach(month => {
                 const monthGroupDiv = document.createElement('div');
                 monthGroupDiv.className = 'month-group';
-                monthGroupDiv.innerHTML = `<h4 class="text-base">${month} ${selectedYear}</h4>`;
-
+                monthGroupDiv.innerHTML = `<h4 class="font-bold text-slate-700 mb-2">${month}</h4>`;
                 ['5', '20'].forEach(day => {
-                    const dateIdentifier = `${month} ${day}`; // e.g., "January 5"
                     const fullDateObj = selectedDatesForGeneration.find(d => d.month === month && d.day === day && d.year === selectedYear);
                     const currentCount = fullDateObj ? fullDateObj.count : 0;
-
                     const dateControlDiv = document.createElement('div');
-                    dateControlDiv.className = 'flex items-center justify-between py-1';
+                    dateControlDiv.className = 'flex items-center justify-between py-1.5';
                     dateControlDiv.innerHTML = `
-                        <label for="date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}" class="text-sm text-gray-700">${day}th:</label>
-                        <div class="quantity-control">
+                        <label class="text-sm font-medium text-slate-600">${day}th</label>
+                        <div class="flex items-center gap-1">
                             <button type="button" class="quantity-btn decrement-btn" data-month="${month}" data-day="${day}" data-year="${selectedYear}">-</button>
-                            <input
-                                type="number"
-                                id="date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}"
-                                class="quantity-input"
-                                value="${currentCount}"
-                                min="0"
-                                data-month="${month}"
-                                data-day="${day}"
-                                data-year="${selectedYear}"
-                            />
+                            <input type="number" id="date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}" class="quantity-input" value="${currentCount}" min="0">
                             <button type="button" class="quantity-btn increment-btn" data-month="${month}" data-day="${day}" data-year="${selectedYear}">+</button>
                         </div>
                     `;
@@ -799,262 +651,156 @@
                 monthSelectionCheckboxes.appendChild(monthGroupDiv);
             });
 
-            // Add event listeners for the new quantity buttons
-            monthSelectionCheckboxes.querySelectorAll('.increment-btn').forEach(button => {
-                button.addEventListener('click', (e) => {
-                    const month = e.target.dataset.month;
-                    const day = e.target.dataset.day;
-                    const year = parseInt(e.target.dataset.year);
-                    const input = document.getElementById(`date-count-${month.replace(/\s/g, '')}-${day}-${year}`);
+            monthSelectionCheckboxes.querySelectorAll('.increment-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const input = e.target.previousElementSibling;
                     input.value = parseInt(input.value) + 1;
                 });
             });
-
-            monthSelectionCheckboxes.querySelectorAll('.decrement-btn').forEach(button => {
-                button.addEventListener('click', (e) => {
-                    const month = e.target.dataset.month;
-                    const day = e.target.dataset.day;
-                    const year = parseInt(e.target.dataset.year);
-                    const input = document.getElementById(`date-count-${month.replace(/\s/g, '')}-${day}-${year}`);
-                    if (parseInt(input.value) > 0) {
-                        input.value = parseInt(input.value) - 1;
-                    }
+            monthSelectionCheckboxes.querySelectorAll('.decrement-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const input = e.target.nextElementSibling;
+                    if (parseInt(input.value) > 0) input.value = parseInt(input.value) - 1;
                 });
             });
         }
 
-        // Update the display of active payroll dates (total count)
         function updateActivePayrollDatesDisplay() {
-            activePayrollDatesDisplay.textContent = payrollDates.join(', ') || 'No dates selected.';
-            activePayrollDatesCount.textContent = payrollDates.length;
+            activePayrollDatesDisplay.textContent = payrollDates.length;
         }
 
-        // Add Participant
-        addParticipantBtn.addEventListener('click', async () => { // Made async
+        addParticipantBtn.addEventListener('click', async () => {
             const name = participantNameInput.value.trim();
             const quantity = parseInt(participantQuantityInput.value);
+            const passcode = participantSecretInput.value.trim();
 
-            if (!name) {
-                showMessageBox('Please enter a participant name.');
-                return;
-            }
-            if (isNaN(quantity) || quantity < 1) {
-                showMessageBox('Please enter a valid quantity (a number greater than 0).');
-                return;
-            }
-
-            // Check if participant name already exists (case-insensitive)
+            if (!name) return showMessageBox('Please enter a name.');
+            if (isNaN(quantity) || quantity < 1) return showMessageBox('Invalid quantity.');
+            if (!passcode) return showMessageBox('Please set a secret code for this participant.');
+            
             if (participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-                showMessageBox('This participant name already exists!');
-                return;
+                return showMessageBox('Name already exists!');
             }
 
-            // Check if adding this quantity exceeds total available payroll dates
-            const currentTotalQuantity = participants.reduce((sum, p) => sum + p.quantity, 0);
-            if (currentTotalQuantity + quantity > payrollDates.length) {
-                showMessageBox(`Adding ${quantity} quantity for ${name} would exceed the ${payrollDates.length} available payroll dates. Current total: ${currentTotalQuantity}. Max allowed: ${payrollDates.length - currentTotalQuantity}. Please adjust quantities or set more payroll date slots.`);
-                return;
+            const currentTotal = participants.reduce((sum, p) => sum + p.quantity, 0);
+            if (currentTotal + quantity > payrollDates.length) {
+                return showMessageBox(`Exceeds available dates. Allowed: ${payrollDates.length - currentTotal}.`);
             }
 
-            participants.push({ name, quantity });
-            participantNameInput.value = ''; // Clear input field
-            participantQuantityInput.value = '1'; // Reset quantity to default
+            participants.push({ name, quantity, passcode });
+            participantNameInput.value = '';
+            participantQuantityInput.value = '1';
+            participantSecretInput.value = '';
             renderParticipants();
-            adminResultsSection.classList.add('hidden'); // Hide results if new participants are added
-            randomizedResults = []; // Clear randomized results when participants change
-            await saveDataToFirestore(); // Save changes
+            adminResultsSection.classList.add('hidden');
+            randomizedResults = [];
+            await saveDataToFirestore();
         });
 
-        // Allow adding participant by pressing Enter key
-        participantNameInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                addParticipantBtn.click();
-            }
-        });
-        participantQuantityInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                addParticipantBtn.click();
-            }
-        });
-
-        // Remove Participant
-        participantList.addEventListener('click', async (e) => { // Made async
+        participantList.addEventListener('click', async (e) => {
             if (e.target.classList.contains('remove-participant-btn')) {
-                const indexToRemove = parseInt(e.target.dataset.index);
-                participants.splice(indexToRemove, 1); // Remove participant from array
+                participants.splice(parseInt(e.target.dataset.index), 1);
                 renderParticipants();
-                adminResultsSection.classList.add('hidden'); // Hide results if participants are removed
-                randomizedResults = []; // Clear randomized results when participants change
-                await saveDataToFirestore(); // Save changes
+                adminResultsSection.classList.add('hidden');
+                randomizedResults = [];
+                await saveDataToFirestore();
             }
         });
 
-        // Clear All Participants
         clearParticipantsBtn.addEventListener('click', () => {
-            if (participants.length === 0) {
-                showMessageBox('No participants to clear.');
-                return;
-            }
+            if (participants.length === 0) return showMessageBox('No participants to clear.');
             showMessageBox('Are you sure you want to clear all participants?');
             closeMessageBtn.textContent = 'No';
-            const yesButton = document.createElement('button');
-            yesButton.textContent = 'Yes';
-            yesButton.className = 'bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition duration-300 ml-4';
-            yesButton.id = 'confirmYesBtn';
-            messageBox.querySelector('.text-center').appendChild(yesButton);
-
+            const yesBtn = document.createElement('button');
+            yesBtn.textContent = 'Yes, Clear';
+            yesBtn.className = 'w-full bg-red-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-red-700 transition mt-3';
+            yesBtn.id = 'confirmYesBtn';
+            messageBox.querySelector('.modal-content').appendChild(yesBtn);
+            
             closeMessageBtn.onclick = hideMessageBox;
-            yesButton.onclick = async () => { // Made async
+            yesBtn.onclick = async () => {
                 participants = [];
-                randomizedResults = []; // Clear randomized results
+                randomizedResults = [];
                 renderParticipants();
                 adminResultsSection.classList.add('hidden');
                 hideMessageBox();
-                await saveDataToFirestore(); // Save changes
+                await saveDataToFirestore();
             };
         });
 
-        // Save Date Selection
         saveMonthSelectionBtn.addEventListener('click', async () => {
-            // Create a temporary list to hold updated selected dates
-            let updatedSelectedDates = [];
-
-            // Iterate through all existing selected dates and keep them if they are not for the current year
-            selectedDatesForGeneration.forEach(dateObj => {
-                if (dateObj.year !== selectedYear) {
-                    updatedSelectedDates.push(dateObj);
-                }
-            });
-
-            // Add the newly updated counts for the current year
+            let updated = selectedDatesForGeneration.filter(d => d.year !== selectedYear);
             monthNames.forEach(month => {
                 ['5', '20'].forEach(day => {
-                    const input = document.getElementById(`date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}`);
-                    const count = parseInt(input.value);
-                    if (count > 0) {
-                        updatedSelectedDates.push({ month, day, year: selectedYear, count });
-                    }
+                    const count = parseInt(document.getElementById(`date-count-${month.replace(/\s/g, '')}-${day}-${selectedYear}`).value);
+                    if (count > 0) updated.push({ month, day, year: selectedYear, count });
                 });
             });
-
-            selectedDatesForGeneration = updatedSelectedDates; // Update the global array
-            generatePayrollDates(); // Regenerate payrollDates (the full, sorted list based on counts)
-
-            // Check if current participants exceed total available dates
-            const currentTotalQuantity = participants.reduce((sum, p) => sum + p.quantity, 0);
-            if (currentTotalQuantity > payrollDates.length) {
-                showMessageBox(`Warning: Current total participant quantity (${currentTotalQuantity}) exceeds the total number of available payroll dates (${payrollDates.length}). Please adjust quantities or set more payroll date slots.`);
-            } else {
-                showMessageBox("Payroll dates updated successfully!");
-            }
-
-            updateActivePayrollDatesDisplay(); // Update display (total count)
-            await saveDataToFirestore(); // Save changes to Firestore
+            selectedDatesForGeneration = updated;
+            generatePayrollDates();
+            updateActivePayrollDatesDisplay();
+            showMessageBox("Payroll dates saved!");
+            await saveDataToFirestore();
         });
 
-        // Clear All Dates button event listener
         clearAllDatesBtn.addEventListener('click', async () => {
-            selectedDatesForGeneration = []; // Clear all selected date objects
-            generatePayrollDates(); // Regenerate payrollDates (will be empty)
-            renderMonthSelectionCheckboxes(); // Update all inputs to 0 for current year
-            updateActivePayrollDatesDisplay(); // Update display (will show 0 dates)
-            await saveDataToFirestore(); // Save the cleared selection
-            showMessageBox("All payroll dates and their counts unchecked across all years.");
+            selectedDatesForGeneration = [];
+            generatePayrollDates();
+            renderMonthSelectionCheckboxes();
+            updateActivePayrollDatesDisplay();
+            await saveDataToFirestore();
+            showMessageBox("Dates cleared.");
         });
 
-        // Event listener for year dropdown change
         yearSelect.addEventListener('change', async () => {
             selectedYear = parseInt(yearSelect.value);
-            // No need to call generatePayrollDates here, as it's called by the listener on data snapshot
-            // Just re-render checkboxes for the new year and update display
-            renderMonthSelectionCheckboxes(); // Re-render inputs with counts for the new year
-            updateActivePayrollDatesDisplay(); // Update display (total count)
-            await saveDataToFirestore(); // Save the new selected year (for persistence of dropdown state)
+            renderMonthSelectionCheckboxes();
+            await saveDataToFirestore();
         });
 
+        randomizeBtn.addEventListener('click', async () => {
+            if (participants.length === 0) return showMessageBox('Add participants first.');
+            if (payrollDates.length === 0) return showMessageBox('Save payroll dates first.');
 
-        // Randomize Paluwagan
-        randomizeBtn.addEventListener('click', async () => { // Made async
-            if (participants.length === 0) {
-                showMessageBox('Please add participants first!');
-                return;
-            }
-            if (payrollDates.length === 0) {
-                showMessageBox('Please select and save payroll dates first!');
-                return;
-            }
+            const totalQty = participants.reduce((sum, p) => sum + p.quantity, 0);
+            if (totalQty === 0) return showMessageBox('Total slots is 0.');
+            if (totalQty > payrollDates.length) return showMessageBox('Slots exceed available dates.');
 
-            const totalQuantity = participants.reduce((sum, p) => sum + p.quantity, 0);
-
-            if (totalQuantity === 0) {
-                showMessageBox('Total quantity of slots is zero. Please add participants with quantity > 0.');
-                return;
-            }
-
-            if (totalQuantity > payrollDates.length) {
-                showMessageBox(`The total quantity of participants (${totalQuantity}) exceeds the number of available payroll dates (${payrollDates.length}). Please adjust quantities or set more payroll date slots.`);
-                return;
-            }
-
-            // Create a drawing pool where each participant's name appears 'quantity' times
-            let drawingPool = [];
-            participants.forEach(p => {
-                for (let i = 0; i < p.quantity; i++) {
-                    drawingPool.push(p.name);
-                }
-            });
-
-            // Shuffle the drawing pool (Fisher-Yates algorithm)
-            for (let i = drawingPool.length - 1; i > 0; i--) {
+            let pool = [];
+            participants.forEach(p => { for (let i = 0; i < p.quantity; i++) pool.push(p.name); });
+            
+            for (let i = pool.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [drawingPool[i], drawingPool[j]] = [drawingPool[j], drawingPool[i]];
+                [pool[i], pool[j]] = [pool[j], pool[i]];
             }
 
-            // Shuffle the payrollDates array
             const shuffledDates = [...payrollDates];
             for (let i = shuffledDates.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [shuffledDates[i], shuffledDates[j]] = [shuffledDates[j], shuffledDates[i]];
             }
 
-            // Assign dates from the shuffled pool
-            const assignments = {}; // To store assignments: { participantName: [date1, date2, ...] }
-            for (let i = 0; i < totalQuantity; i++) {
-                const participantName = drawingPool[i];
-                const assignedDate = shuffledDates[i];
-
-                if (!assignments[participantName]) {
-                    assignments[participantName] = [];
-                }
-                assignments[participantName].push(assignedDate);
+            const assignments = {};
+            for (let i = 0; i < totalQty; i++) {
+                if (!assignments[pool[i]]) assignments[pool[i]] = [];
+                assignments[pool[i]].push(shuffledDates[i]);
             }
 
-            // Store results in randomizedResults array for participant view
             randomizedResults = participants.map(p => ({
                 name: p.name,
                 quantity: p.quantity,
-                months: assignments[p.name] ? assignments[p.name].sort((a, b) => payrollDates.indexOf(a) - payrollDates.indexOf(b)) : []
+                passcode: p.passcode,
+                months: assignments[p.name] ? assignments[p.name].sort((a, b) => new Date(a) - new Date(b)) : []
             }));
 
-            renderAdminResults(); // Display results in admin view
-            await saveDataToFirestore(); // Save changes
+            renderAdminResults();
+            await saveDataToFirestore();
         });
 
-        // --- Login/Logout & Navigation Logic ---
-
+        // --- Auth & Navigation ---
         loginBtn.addEventListener('click', () => {
-            if (passcodeInput.value === ADMIN_PASSCODE) {
-                showAdminView();
-            } else {
-                showMessageBox('Incorrect passcode. Please try again.');
-                passcodeInput.value = '';
-            }
-        });
-
-        passcodeInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                loginBtn.click();
-            }
+            if (passcodeInput.value === ADMIN_PASSCODE) showAdminView();
+            else { showMessageBox('Incorrect passcode.'); passcodeInput.value = ''; }
         });
 
         logoutBtn.addEventListener('click', showLoginScreen);
@@ -1062,255 +808,148 @@
         backToLoginFromSelectionBtn.addEventListener('click', showLoginScreen);
         backToParticipantSelectionBtn.addEventListener('click', showParticipantSelectionView);
 
-
-        // --- Participant Selection View Logic ---
-
+        // --- Participant Verification Logic ---
         function renderParticipantSelectionList() {
             participantSelectionList.innerHTML = '';
-            if (participants.length === 0) {
-                const li = document.createElement('li');
-                li.className = 'text-center text-gray-500 py-4';
-                li.textContent = 'No participants added yet. Please ask the admin to add participants.';
-                participantSelectionList.appendChild(li);
+            if (participants.length === 0 || randomizedResults.length === 0) {
+                participantSelectionList.innerHTML = `<li class="text-center text-slate-400 py-4 font-medium">No results available.</li>`;
                 return;
             }
-            if (randomizedResults.length === 0) {
+            const activeParticipants = participants.filter(p => randomizedResults.some(r => r.name === p.name));
+            activeParticipants.forEach(p => {
                 const li = document.createElement('li');
-                li.className = 'text-center text-gray-500 py-4';
-                li.textContent = 'Paluwagan has not been randomized yet. Please ask the admin to randomize.';
-                participantSelectionList.appendChild(li);
-                return;
-            }
-
-
-            // Only show participants who have results
-            const participantsWithResults = participants.filter(p => randomizedResults.some(r => r.name === p.name));
-
-            if (participantsWithResults.length === 0) {
-                const li = document.createElement('li');
-                li.className = 'text-center text-gray-500 py-4';
-                li.textContent = 'No randomized results found for any participant. Please ask the admin to randomize.';
-                participantSelectionList.appendChild(li);
-                return;
-            }
-
-
-            participantsWithResults.forEach(p => {
-                const li = document.createElement('li');
-                li.className = 'flex justify-center py-3 border-b border-gray-200 last:border-b-0';
-                li.innerHTML = `
-                    <button data-name="${p.name}" class="select-participant-btn bg-blue-500 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-600 transition duration-300 ease-in-out transform hover:scale-105 text-lg font-medium">
-                        ${p.name}
-                    </button>
-                `;
+                li.innerHTML = `<button data-name="${p.name}" class="select-participant-btn w-full bg-white border border-slate-200 text-slate-700 px-6 py-4 rounded-xl shadow-sm hover:border-blue-300 hover:shadow-md transition text-lg font-bold text-left flex justify-between items-center">
+                    ${p.name} <span class="text-blue-400">&rarr;</span>
+                </button>`;
                 participantSelectionList.appendChild(li);
             });
         }
 
         participantSelectionList.addEventListener('click', (e) => {
-            if (e.target.classList.contains('select-participant-btn')) {
-                const selectedName = e.target.dataset.name;
-                showIndividualParticipantHome(selectedName);
+            const btn = e.target.closest('.select-participant-btn');
+            if (btn) {
+                pendingParticipantName = btn.dataset.name;
+                passcodeModalName.textContent = pendingParticipantName;
+                participantSecretInputModal.value = '';
+                participantPasscodeModal.classList.remove('hidden');
             }
         });
 
-        // --- Individual Participant Home Screen Logic ---
+        cancelPasscodeBtn.addEventListener('click', () => {
+            participantPasscodeModal.classList.add('hidden');
+            pendingParticipantName = null;
+        });
 
+        verifyPasscodeBtn.addEventListener('click', () => {
+            const entered = participantSecretInputModal.value.trim();
+            const participant = participants.find(p => p.name === pendingParticipantName);
+            
+            // Checks if code matches, or if no code is set it allows empty (for backward compatibility if needed)
+            if (participant && (participant.passcode === entered || (!participant.passcode && entered === ''))) {
+                participantPasscodeModal.classList.add('hidden');
+                showIndividualParticipantHome(pendingParticipantName);
+            } else {
+                showMessageBox('Incorrect secret code. Try again.');
+                participantSecretInputModal.value = '';
+            }
+        });
+
+        // --- Interactive Reveal Logic ---
         function updateRevealButtonState() {
             if (!currentSelectedParticipant) return;
-
-            const remainingReveals = currentSelectedParticipant.quantity - currentSelectedParticipant.revealedCount;
-
-            if (remainingReveals > 0) {
+            const remaining = currentSelectedParticipant.quantity - currentSelectedParticipant.revealedCount;
+            if (remaining > 0) {
                 revealButtonText1.textContent = 'Reveal Next';
-                revealButtonText2.textContent = `Date (${remainingReveals} left)`;
+                revealButtonText2.textContent = `Date (${remaining} left)`;
                 revealPayrollBtn.disabled = false;
             } else {
                 revealButtonText1.textContent = 'All Dates';
                 revealButtonText2.textContent = 'Revealed!';
-                revealPayrollBtn.disabled = true; // All clicks used
+                revealPayrollBtn.disabled = true;
             }
         }
 
         revealPayrollBtn.addEventListener('click', () => {
-            if (!currentSelectedParticipant) {
-                showMessageBox('No participant selected. Please go back and select your name.');
-                return;
-            }
-
-            if (currentSelectedParticipant.revealedCount >= currentSelectedParticipant.quantity) {
-                showMessageBox('You have revealed all your assigned dates.');
-                return;
-            }
-
-            // Disable button and show "Randomizing..."
+            if (!currentSelectedParticipant || currentSelectedParticipant.revealedCount >= currentSelectedParticipant.quantity) return;
+            
             revealPayrollBtn.disabled = true;
             revealButtonText1.textContent = 'Randomizing...';
             revealButtonText2.textContent = '';
-
-            individualResultDisplay.classList.add('hidden'); // Hide previous result immediately
+            individualResultDisplay.classList.add('hidden');
 
             setTimeout(() => {
                 currentSelectedParticipant.revealedCount++;
-                const revealedDate = currentSelectedParticipant.months[currentSelectedParticipant.revealedCount - 1];
-
-                // Accumulate revealed dates for display
-                let currentDisplayedDates = [];
-                // If it's the first reveal, clear the initial message
-                if (displayPayrollDates.textContent !== 'Click the button to reveal your date(s)!') {
-                    currentDisplayedDates = displayPayrollDates.textContent.split(', ').map(d => d.trim());
-                }
-                currentDisplayedDates.push(revealedDate);
-                displayPayrollDates.textContent = currentDisplayedDates.join(', ');
-
+                const date = currentSelectedParticipant.months[currentSelectedParticipant.revealedCount - 1];
+                let current = displayPayrollDates.textContent.includes('reveal') ? [] : displayPayrollDates.textContent.split(', ').filter(d=>d);
+                current.push(date);
+                displayPayrollDates.textContent = current.join(', ');
                 individualResultDisplay.classList.remove('hidden');
-                updateRevealButtonState(); // Update button text and re-enable if more clicks are available
-            }, 2000); // 2-second delay for the "randomizing" effect
+                updateRevealButtonState();
+            }, 1000);
         });
 
-        // --- Edit Months Modal Logic ---
-
-        // Event listener for "Edit Dates" button clicks in Admin Results
+        // --- Edit Modal Logic ---
         adminResultsList.addEventListener('click', (e) => {
-            if (e.target.classList.contains('edit-months-btn')) {
-                const participantName = e.target.dataset.name;
-                openEditMonthsModal(participantName);
-            }
+            if (e.target.classList.contains('edit-months-btn')) openEditMonthsModal(e.target.dataset.name);
         });
 
         function openEditMonthsModal(name) {
             editingParticipantName = name;
-            const participantResult = randomizedResults.find(r => r.name === name);
-
-            if (!participantResult) {
-                showMessageBox('Participant not found for editing.');
-                return;
-            }
-
-            editParticipantNameInModal.textContent = participantResult.name;
-            editParticipantQuantityInModal.textContent = participantResult.quantity;
-            monthCheckboxes.innerHTML = ''; // Clear previous checkboxes
-
-            // Use the dynamically generated payrollDates for the edit modal checkboxes
-            payrollDates.forEach(date => {
+            const res = randomizedResults.find(r => r.name === name);
+            if (!res) return;
+            
+            editParticipantNameInModal.textContent = res.name;
+            editParticipantQuantityInModal.textContent = res.quantity;
+            monthCheckboxes.innerHTML = '';
+            
+            payrollDates.forEach((date, i) => {
                 const div = document.createElement('div');
-                const input = document.createElement('input');
-                input.type = 'checkbox';
-                input.id = `edit-date-${date.replace(/[^a-zA-Z0-9]/g, '')}`; // Sanitize ID for HTML
-                input.value = date;
-                input.className = 'mr-2';
-                if (participantResult.months.includes(date)) {
-                    input.checked = true;
-                }
-                const label = document.createElement('label');
-                label.htmlFor = input.id;
-                label.textContent = date;
-
-                div.appendChild(input);
-                div.appendChild(label);
+                div.className = 'flex items-center gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200';
+                div.innerHTML = `
+                    <input type="checkbox" id="edit-date-${i}" value="${date}" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500" ${res.months.includes(date) ? 'checked' : ''}>
+                    <label for="edit-date-${i}" class="text-sm font-medium text-slate-700 select-none cursor-pointer w-full">${date}</label>
+                `;
                 monthCheckboxes.appendChild(div);
             });
-
             editMonthsModal.classList.remove('hidden');
         }
 
-        function closeEditMonthsModal() {
-            editMonthsModal.classList.add('hidden');
-            editingParticipantName = null;
-        }
+        cancelEditMonthsBtn.addEventListener('click', () => { editMonthsModal.classList.add('hidden'); });
 
-        cancelEditMonthsBtn.addEventListener('click', closeEditMonthsModal);
-
-        saveEditMonthsBtn.addEventListener('click', async () => { // Made async
-            const selectedDates = [];
-            monthCheckboxes.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
-                selectedDates.push(checkbox.value);
-            });
-
-            const participantResult = randomizedResults.find(r => r.name === editingParticipantName);
-
-            if (!participantResult) {
-                showMessageBox('Error: Participant not found during save.');
-                return;
-            }
-
-            if (selectedDates.length !== participantResult.quantity) {
-                showMessageBox(`Please select exactly ${participantResult.quantity} date(s) for ${participantResult.name}. You selected ${selectedDates.length}.`);
-                return;
-            }
-
-            // Update the dates for the participant, sorting by their index in the master payrollDates array
-            participantResult.months = selectedDates.sort((a, b) => payrollDates.indexOf(a) - payrollDates.indexOf(b));
-
-            // If the edited participant is currently viewing their home screen, update their session data
+        saveEditMonthsBtn.addEventListener('click', async () => {
+            const selected = Array.from(monthCheckboxes.querySelectorAll('input:checked')).map(cb => cb.value);
+            const res = randomizedResults.find(r => r.name === editingParticipantName);
+            if (selected.length !== res.quantity) return showMessageBox(`Select exactly ${res.quantity} date(s).`);
+            
+            res.months = selected.sort((a, b) => new Date(a) - new Date(b));
             if (currentSelectedParticipant && currentSelectedParticipant.name === editingParticipantName) {
-                currentSelectedParticipant.months = [...participantResult.months]; // Update the dates
-                currentSelectedParticipant.revealedCount = 0; // Reset revealed count
-                updateRevealButtonState(); // Update the button text
-                individualResultDisplay.classList.add('hidden'); // Hide current display, force re-reveal
-                displayPayrollDates.textContent = 'Click the button to reveal your date(s)!'; // Reset message
+                currentSelectedParticipant.months = [...res.months];
+                currentSelectedParticipant.revealedCount = 0;
+                displayPayrollDates.textContent = 'Tap to reveal!';
+                individualResultDisplay.classList.add('hidden');
+                updateRevealButtonState();
             }
-
-            renderAdminResults(); // Re-render admin results to show changes
-            closeEditMonthsModal();
-            showMessageBox(`Dates for ${participantResult.name} updated successfully!`);
-            await saveDataToFirestore(); // Save changes
+            renderAdminResults();
+            editMonthsModal.classList.add('hidden');
+            await saveDataToFirestore();
         });
 
-
-        // --- Initial Firebase Setup and UI Initialization ---
         async function initializeFirebaseAndUI() {
             try {
                 let user = auth.currentUser;
                 if (!user) {
-                    // Log the state of __initial_auth_token for debugging
-                    console.log('__initial_auth_token:', typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : 'undefined');
-
-                    // Try with custom token first
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        try {
-                            const userCredential = await signInWithCustomToken(auth, __initial_auth_token);
-                            user = userCredential.user;
-                            console.log("Signed in with custom token. User ID:", user.uid);
-                        } catch (customTokenError) {
-                            console.error("Custom token sign-in failed:", customTokenError);
-                            // Fallback to anonymous sign-in if custom token fails
-                            console.log("Attempting anonymous sign-in as fallback...");
-                            const userCredential = await signInAnonymously(auth);
-                            user = userCredential.user;
-                            console.log("Signed in anonymously. User ID:", user.uid);
-                        }
+                        try { user = (await signInWithCustomToken(auth, __initial_auth_token)).user; } 
+                        catch (e) { user = (await signInAnonymously(auth)).user; }
                     } else {
-                        // If no custom token, sign in anonymously directly
-                        const userCredential = await signInAnonymously(auth);
-                        user = userCredential.user;
-                        console.log("Signed in anonymously. User ID:", user.uid);
+                        user = (await signInAnonymously(auth)).user;
                     }
-                } else {
-                    console.log("User already authenticated. User ID:", user.uid);
                 }
-
-                if (user) {
-                    userId = user.uid;
-                    isFirebaseReady = true;
-                    setupRealtimeListener(); // Set up listener ONLY if authenticated
-                } else {
-                    // This case should ideally not be reached if sign-in attempts are robust
-                    console.error("No user authenticated after all attempts.");
-                    isFirebaseReady = false;
-                    showMessageBox("Failed to authenticate with Firebase. Data persistence will not work. Please check your network or Firebase configuration.");
-                }
-            } catch (error) {
-                console.error("Unhandled Firebase initialization error:", error);
-                isFirebaseReady = false;
-                showMessageBox("An unexpected error occurred during Firebase setup. Data persistence will not work.");
-            } finally {
-                // Always show the login screen after Firebase attempts are complete
-                showLoginScreen();
-            }
+                if (user) { userId = user.uid; isFirebaseReady = true; setupRealtimeListener(); }
+            } catch (e) { console.error(e); } 
+            finally { showLoginScreen(); }
         }
 
-        // Call the initialization function when the script loads
         initializeFirebaseAndUI();
     </script>
 </body>
